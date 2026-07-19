@@ -1,0 +1,423 @@
+
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Benail — Meta Check</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap');
+
+  :root{
+    --paper:#F6F3EC;
+    --ink:#201C18;
+    --ink-soft:#5B564E;
+    --line:#DCD5C6;
+    --fail:#A8402A;
+    --fail-bg:#F5E4DC;
+    --warn:#8A6A1E;
+    --warn-bg:#F3EAD1;
+    --ok:#2E6B54;
+    --ok-bg:#DEEBE3;
+    --lacquer:#8A2B3E;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:36px 24px 80px;}
+
+  header{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:6px;flex-wrap:wrap;}
+  h1{
+    font-family:'Source Serif 4',serif;
+    font-weight:600;
+    font-size:32px;
+    margin:0;
+    letter-spacing:-0.01em;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--lacquer);
+    margin:0 0 4px;
+  }
+  .sub{color:var(--ink-soft);font-size:14px;max-width:60ch;margin:10px 0 28px;line-height:1.5;}
+  .badge-safe{
+    display:inline-flex;align-items:center;gap:6px;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.04em;
+    color:var(--ok);background:var(--ok-bg);border:1px solid #C4DBCC;
+    padding:5px 10px;border-radius:20px;white-space:nowrap;
+  }
+  .badge-safe::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--ok);}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;}
+  @media (max-width:820px){.grid{grid-template-columns:1fr;}}
+
+  .panel{
+    background:#FFFEFB;
+    border:1px solid var(--line);
+    border-radius:2px;
+    padding:22px 22px 24px;
+  }
+  .panel h2{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin:0 0 16px;
+    display:flex;align-items:center;gap:8px;
+  }
+  .panel h2 span.n{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:18px;height:18px;border-radius:50%;
+    background:var(--ink);color:var(--paper);font-size:10px;font-weight:600;
+  }
+
+  label{
+    display:block;font-size:12px;font-weight:600;color:var(--ink);
+    margin:16px 0 6px;
+  }
+  label:first-of-type{margin-top:0;}
+  label .hint{font-weight:400;color:var(--ink-soft);text-transform:none;letter-spacing:0;}
+  input[type=text], textarea{
+    width:100%;
+    font-family:'Inter',sans-serif;
+    font-size:13.5px;
+    color:var(--ink);
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:2px;
+    padding:9px 10px;
+    resize:vertical;
+    line-height:1.45;
+  }
+  input[type=text]:focus, textarea:focus{
+    outline:2px solid var(--lacquer);outline-offset:1px;border-color:var(--lacquer);
+  }
+  textarea.tall{min-height:76px;}
+  textarea.med{min-height:54px;}
+
+  .counter{
+    display:flex;justify-content:space-between;align-items:center;
+    margin-top:4px;font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--ink-soft);
+  }
+  .meter{flex:1;height:4px;background:var(--line);margin:0 10px;position:relative;overflow:hidden;border-radius:2px;}
+  .meter i{position:absolute;left:0;top:0;bottom:0;background:var(--ink-soft);transition:width .15s ease, background .15s ease;}
+  .meter i.zone-ok{background:var(--ok);}
+  .meter i.zone-warn{background:var(--warn);}
+  .meter i.zone-fail{background:var(--fail);}
+
+  .actions{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap;}
+  button{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;letter-spacing:0.03em;
+    padding:11px 18px;
+    border-radius:2px;border:1px solid var(--ink);
+    background:var(--ink);color:var(--paper);
+    cursor:pointer;
+  }
+  button.secondary{background:transparent;color:var(--ink);}
+  button:disabled{opacity:0.45;cursor:default;}
+  button:hover:not(:disabled){background:var(--lacquer);border-color:var(--lacquer);}
+  button.secondary:hover:not(:disabled){background:var(--paper);border-color:var(--ink);color:var(--ink);}
+
+  .results{margin-top:26px;}
+  .issue{
+    display:flex;gap:10px;align-items:flex-start;
+    padding:10px 12px;border-radius:2px;margin-bottom:8px;font-size:13px;line-height:1.45;
+  }
+  .issue.fail{background:var(--fail-bg);color:#6B2318;}
+  .issue.warn{background:var(--warn-bg);color:#5E4712;}
+  .issue.ok{background:var(--ok-bg);color:#1E4A3A;}
+  .issue .tag{
+    font-family:'IBM Plex Mono',monospace;font-size:9.5px;text-transform:uppercase;letter-spacing:0.06em;
+    padding:2px 6px;border-radius:20px;background:rgba(0,0,0,0.08);white-space:nowrap;margin-top:1px;
+  }
+
+  .suggestion{
+    margin-top:22px;border-top:1px dashed var(--line);padding-top:20px;
+  }
+  .field-out{
+    background:var(--paper);border:1px solid var(--line);border-radius:2px;
+    padding:12px 12px;font-size:13.5px;line-height:1.5;margin-bottom:10px;position:relative;
+  }
+  .field-out .lbl{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px;display:block;}
+  .copy-btn{
+    position:absolute;top:10px;right:10px;
+    font-family:'IBM Plex Mono',monospace;font-size:10px;
+    border:1px solid var(--line);background:#fff;color:var(--ink-soft);
+    padding:3px 8px;border-radius:20px;cursor:pointer;
+  }
+  .copy-btn:hover{border-color:var(--ink);color:var(--ink);}
+
+  .footnote{
+    font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--ink-soft);
+    margin-top:8px;line-height:1.6;
+  }
+  .loading{font-size:13px;color:var(--ink-soft);font-style:italic;}
+  ul.tight{margin:4px 0 0;padding-left:18px;font-size:12.5px;}
+  ul.tight li{margin-bottom:2px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <p class="eyebrow">Benail · SEO Metadata</p>
+      <h1>Meta Check</h1>
+    </div>
+    <span class="badge-safe">no PrestaShop connection — suggestions via your own Grok backend</span>
+  </header>
+  <p class="sub">Paste in one product's data, run the same checks the audit pipeline was meant to run (length, generic/duplicate phrasing, unverifiable claims), then get a Grok-drafted alternative to compare against — copy what's useful straight into PrestaShop yourself. The Grok key lives only on this server, never in the page.</p>
+
+  <div class="grid">
+    <!-- LEFT: INPUT -->
+    <div class="panel">
+      <h2><span class="n">1</span>Product data</h2>
+
+      <label>Product name</label>
+      <input type="text" id="p_name" placeholder="es. RosGel Natural Costruttore Trifasico">
+
+      <label>Category</label>
+      <input type="text" id="p_category" placeholder="es. Gel costruttori">
+
+      <label>Description <span class="hint">— source of truth for claims</span></label>
+      <textarea id="p_description" class="tall" placeholder="Descrizione prodotto completa..."></textarea>
+
+      <label>Attributes / specs <span class="hint">— comma separated</span></label>
+      <textarea id="p_attributes" class="med" placeholder="HEMA Free, media densità, formato 50ml"></textarea>
+
+      <label>Current meta title</label>
+      <input type="text" id="p_title" placeholder="Titolo meta attuale (se presente)">
+      <div class="counter"><span id="title_n">0 char</span><div class="meter"><i id="title_bar" style="width:0%"></i></div><span>target 50–60</span></div>
+
+      <label>Current meta description</label>
+      <textarea id="p_desc" class="med" placeholder="Descrizione meta attuale (se presente)"></textarea>
+      <div class="counter"><span id="desc_n">0 char</span><div class="meter"><i id="desc_bar" style="width:0%"></i></div><span>target 140–160</span></div>
+
+      <div class="actions">
+        <button id="run_audit">Run audit →</button>
+        <button id="clear_all" class="secondary">Clear</button>
+      </div>
+    </div>
+
+    <!-- RIGHT: RESULTS -->
+    <div class="panel">
+      <h2><span class="n">2</span>Audit results</h2>
+      <div id="results" class="results">
+        <p class="loading">Fill in the fields on the left and run the audit — checks happen instantly, nothing is sent anywhere for this step.</p>
+      </div>
+
+      <div class="suggestion" id="suggestion_block" style="display:none;">
+        <button id="run_suggest" class="secondary" style="width:100%;">Draft an alternative with Grok →</button>
+        <div id="suggest_out" style="margin-top:16px;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+// ---------- live counters ----------
+function updateCounter(text, nEl, barEl, min, max, hardMax){
+  const len = text.length;
+  nEl.textContent = len + ' char';
+  const pct = Math.min(100, (len / (hardMax||max*1.3)) * 100);
+  barEl.style.width = pct + '%';
+  barEl.className = (len===0) ? '' : (len>=min && len<=max) ? 'zone-ok' : (len < min ? 'zone-warn' : 'zone-fail');
+}
+['p_title'].forEach(id=>{
+  $(id).addEventListener('input', ()=> updateCounter($(id).value, $('title_n'), $('title_bar'), 50, 60, 80));
+});
+$('p_desc').addEventListener('input', ()=> updateCounter($('p_desc').value, $('desc_n'), $('desc_bar'), 140, 160, 200));
+
+$('clear_all').addEventListener('click', ()=>{
+  ['p_name','p_category','p_description','p_attributes','p_title','p_desc'].forEach(id=>$(id).value='');
+  updateCounter('', $('title_n'), $('title_bar'), 50, 60, 80);
+  updateCounter('', $('desc_n'), $('desc_bar'), 140, 160, 200);
+  $('results').innerHTML = '<p class="loading">Fill in the fields on the left and run the audit — checks happen instantly, nothing is sent anywhere for this step.</p>';
+  $('suggestion_block').style.display='none';
+});
+
+// ---------- rule-based audit (mirrors the repo's intended logic) ----------
+const GENERIC_PHRASES = [
+  'prodotti professionali per onicotecniche - benail',
+  'prodotti professionali per onicotecniche – benail',
+];
+const CLAIM_PATTERNS = [
+  {label:'HEMA Free', re:/hema[\s-]?free/i},
+  {label:'TPO Free', re:/tpo[\s-]?free/i},
+  {label:'Acid Free', re:/acid[\s-]?free/i},
+  {label:'certificazione CE', re:/\bce\b(\s?certificat\w*)?/i},
+  {label:'valore in watt', re:/\d+\s?w\b/i},
+  {label:'percentuale', re:/\d+\s?%/},
+  {label:'misura/formato (ml|gr|min)', re:/\d+\s?(ml|gr|g|kg|min|minuti|giri)/i},
+];
+
+function findRepeatedPhrase(text){
+  if(!text) return null;
+  const words = text.toLowerCase().replace(/[.,;:!?]/g,'').split(/\s+/).filter(Boolean);
+  const seen = new Set();
+  for(let i=0;i<=words.length-3;i++){
+    const gram = words.slice(i,i+3).join(' ');
+    if(gram.length < 8) continue;
+    if(seen.has(gram)) return gram;
+    seen.add(gram);
+  }
+  return null;
+}
+
+function runAudit(){
+  const name = $('p_name').value.trim();
+  const category = $('p_category').value.trim();
+  const description = $('p_description').value.trim();
+  const attributes = $('p_attributes').value.trim();
+  const title = $('p_title').value.trim();
+  const desc = $('p_desc').value.trim();
+  const sourceText = (description + ' ' + attributes).toLowerCase();
+
+  const issues = []; // {level: fail|warn|ok, tag, text}
+
+  if(!title){
+    issues.push({level:'fail', tag:'missing', text:'No meta title provided.'});
+  } else {
+    if(title.length < 50) issues.push({level:'warn', tag:'length', text:`Meta title is ${title.length} chars — below the 50–60 target, likely under-using the SERP space.`});
+    else if(title.length > 60) issues.push({level:'fail', tag:'length', text:`Meta title is ${title.length} chars — over 60, Google will likely truncate it.`});
+    else issues.push({level:'ok', tag:'length', text:`Meta title length OK (${title.length} chars).`});
+  }
+
+  if(!desc){
+    issues.push({level:'fail', tag:'missing', text:'No meta description provided.'});
+  } else {
+    if(desc.length < 140) issues.push({level:'warn', tag:'length', text:`Meta description is ${desc.length} chars — below the 140–160 target.`});
+    else if(desc.length > 160) issues.push({level:'fail', tag:'length', text:`Meta description is ${desc.length} chars — over 160, will be cut off in results.`});
+    else issues.push({level:'ok', tag:'length', text:`Meta description length OK (${desc.length} chars).`});
+  }
+
+  if(title && desc && title.toLowerCase() === desc.toLowerCase()){
+    issues.push({level:'fail', tag:'duplicate', text:'Meta title and meta description are identical — Google treats this as low-value and it wastes the description slot.'});
+  }
+  [title, desc].forEach((val,i)=>{
+    if(val && GENERIC_PHRASES.includes(val.toLowerCase())){
+      issues.push({level:'fail', tag:'generic', text:`${i===0?'Meta title':'Meta description'} is the boilerplate "Prodotti professionali per onicotecniche - Benail" — this could apply to any product in the catalogue and won't differentiate this page in search.`});
+    }
+  });
+
+  const repTitle = findRepeatedPhrase(title);
+  if(repTitle) issues.push({level:'warn', tag:'repetition', text:`Meta title repeats the phrase "${repTitle}".`});
+  const repDesc = findRepeatedPhrase(desc);
+  if(repDesc) issues.push({level:'warn', tag:'repetition', text:`Meta description repeats the phrase "${repDesc}".`});
+
+  const combinedMeta = (title + ' ' + desc).toLowerCase();
+  const claimsFound = [];
+  CLAIM_PATTERNS.forEach(({label, re})=>{
+    if(re.test(combinedMeta)){
+      claimsFound.push(label);
+      if(!re.test(sourceText)){
+        issues.push({level:'fail', tag:'unverified claim', text:`Meta mentions "${label}" but this isn't found anywhere in the product description or attributes you entered — it may not be a real claim about this product.`});
+      }
+    }
+  });
+
+  if(!description){
+    issues.push({level:'warn', tag:'context', text:'No product description entered — claim verification is skipped without it.'});
+  }
+
+  if(issues.filter(i=>i.level!=='ok').length===0){
+    issues.push({level:'ok', tag:'summary', text:'No issues found by the rule-based checks.'});
+  }
+
+  return {issues, claimsFound, name, category, description, attributes, title, desc};
+}
+
+let lastAudit = null;
+
+$('run_audit').addEventListener('click', ()=>{
+  lastAudit = runAudit();
+  const resultsEl = $('results');
+  resultsEl.innerHTML = '';
+  lastAudit.issues.forEach(iss=>{
+    const div = document.createElement('div');
+    div.className = 'issue ' + iss.level;
+    div.innerHTML = `<span class="tag">${iss.tag}</span><span>${iss.text}</span>`;
+    resultsEl.appendChild(div);
+  });
+  if(lastAudit.claimsFound.length){
+    const p = document.createElement('p');
+    p.className = 'footnote';
+    p.textContent = 'Claim-like terms detected in current meta: ' + lastAudit.claimsFound.join(', ');
+    resultsEl.appendChild(p);
+  }
+  $('suggestion_block').style.display = 'block';
+  $('suggest_out').innerHTML = '';
+});
+
+// ---------- AI-drafted alternative ----------
+function escapeHtml(s){
+  return (s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+$('run_suggest').addEventListener('click', async ()=>{
+  if(!lastAudit) return;
+  const btn = $('run_suggest');
+  const out = $('suggest_out');
+  btn.disabled = true;
+  out.innerHTML = '<p class="loading">Asking Grok for an alternative — nothing is written to PrestaShop…</p>';
+
+  try{
+    const response = await fetch("/api/suggest", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: lastAudit.name,
+        category: lastAudit.category,
+        description: lastAudit.description,
+        attributes: lastAudit.attributes,
+        title: lastAudit.title,
+        desc: lastAudit.desc
+      })
+    });
+    const parsed = await response.json();
+    if(!response.ok || parsed.error){
+      throw new Error(parsed.error || 'Request failed');
+    }
+
+    out.innerHTML = `
+      <div class="field-out">
+        <span class="lbl">Suggested meta title · ${parsed.meta_title.length} char</span>
+        ${escapeHtml(parsed.meta_title)}
+        <button class="copy-btn" data-copy="${escapeHtml(parsed.meta_title)}">copy</button>
+      </div>
+      <div class="field-out">
+        <span class="lbl">Suggested meta description · ${parsed.meta_description.length} char</span>
+        ${escapeHtml(parsed.meta_description)}
+        <button class="copy-btn" data-copy="${escapeHtml(parsed.meta_description)}">copy</button>
+      </div>
+      ${parsed.claims_used && parsed.claims_used.length ? `<p class="footnote">Claims used: ${parsed.claims_used.map(escapeHtml).join(', ')}</p>` : ''}
+      ${parsed.notes ? `<p class="footnote">${escapeHtml(parsed.notes)}</p>` : ''}
+      <p class="footnote">Draft from Grok (xAI) — nothing was written to PrestaShop. Copy manually if you want to use it.</p>
+    `;
+    out.querySelectorAll('.copy-btn').forEach(b=>{
+      b.addEventListener('click', ()=>{
+        navigator.clipboard.writeText(b.dataset.copy);
+        b.textContent = 'copied';
+        setTimeout(()=>b.textContent='copy', 1200);
+      });
+    });
+  } catch(err){
+    out.innerHTML = `<p class="footnote" style="color:var(--fail);">Couldn't generate a suggestion (${escapeHtml(err.message)}). The rule-based audit above still applies.</p>`;
+  } finally {
+    btn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
