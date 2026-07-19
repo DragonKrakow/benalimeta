@@ -1,0 +1,6 @@
+# Copy this file to .env and fill in your real key.
+# Never commit the actual .env file — it's already in .gitignore below.
+
+XAI_API_KEY=your-xai-api-key-here
+XAI_MODEL=grok-4
+PORT=5000
